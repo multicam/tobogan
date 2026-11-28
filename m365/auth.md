@@ -53,7 +53,7 @@ POST https://graph.microsoft.com/v1.0/sites/{siteId}/permissions
 - Why: `Sites.ReadWrite.All` lets the app act on every site the user can reach.
 - Evidence: `permissions-selected-overview.md` ("all Selected scopes now support delegated and application modes"); the grant needs `Sites.FullControl.All` and a SharePoint Administrator who is a member of the site (`site-post-permissions.md`).
 - Basis: Verified, Tested (smoke-tested: the sign-in redirect asks for `Sites.Selected`)
-- Code: `graphScope` in `spike/lib/m365/scopes.ts` requests `Sites.Selected` by default; `SHAREPOINT_SITE_ACCESS=all` switches to `Sites.ReadWrite.All` for a development tenant without a grant. `grantAppSiteAccess` in `spike/lib/m365/sites.ts` performs the admin grant.
+- Code: `graphScope` in `spike/lib/m365/scopes.ts` requests `Sites.Selected` by default; `SHAREPOINT_SITE_ACCESS=all` switches to `Sites.ReadWrite.All` for a development tenant without a grant. `grantAppSiteAccess` in `spike/lib/m365/sites.ts` performs the admin grant. The live probes do not use `graphScope`: `spike/probe/delegated-session.ts` names its own scopes and asks for `Files.ReadWrite.All`.
 
 **AUTH-6. The Graph layer does not depend on the auth library.**
 Everything in `spike/lib/m365/` except `server.ts` and `config.ts` needs only a `getAccessToken()` function.

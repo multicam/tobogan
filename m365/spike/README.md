@@ -64,7 +64,7 @@ Rerun from `m365/spike` with `bun probe/<name>.ts`; the full record is `../probe
 - `live-readonly.ts` (app, certificate): 5 of 5 steps passed.
 - `live-writes.ts` (app, certificate): 9 of 10 passed; the tenth failed on a test-pattern bug (fixed; the step was not rerun).
 - `live-delegated.ts` (Agent.Smith, delegated): 9 of 9 passed — sign-in, `/me`, list drive, scratch folder, inbox read, send with attachment to self, arrival, save the attachment to the drive, cleanup.
-- `live-sharing.ts` (Agent.Smith): organization link created, listed, revoked; anonymous link refused by the tenant; invite by email not run (needs a recipient named by the owner).
+- `live-sharing.ts` (Agent.Smith): organization link created, listed, revoked; anonymous link refused by the tenant; invite measured 2026-11-30: granted, but the same account could not remove its own grant (403); what stays open is in `../probe-results.md`.
 - Still not run: matter restriction, change subscriptions (they need a public HTTPS endpoint), calendar, the Redis token store and the preview iframe.
 
 ## Configuration

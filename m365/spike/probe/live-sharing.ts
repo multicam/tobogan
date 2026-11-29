@@ -1,6 +1,6 @@
 // Sharing-tier live probe as Agent.Smith on cub-staging: links and permissions on a scratch file
-// that this script creates and deletes. No invitation email is sent (the invite step runs only when PROBE_INVITE_EMAIL is set, with sendInvitation false).
-// Run from m365/spike: bun probe/live-sharing.ts
+// that this script creates and deletes. No invitation email is sent (sendInvitation is false).
+// Run from m365/spike: bun probe/live-sharing.ts (set PROBE_INVITE_EMAIL to run the invite step; no mail is sent)
 import { createFolder, deleteItem, upload } from "../lib/m365/drive";
 import { createLink, invite, listPermissions, revokePermission } from "../lib/m365/sharing";
 import { agentGraph, agentToken } from "./delegated-session";
@@ -58,6 +58,7 @@ try {
       if (left !== 0) throw new Error(`${left} links still present`);
       return "revoked; no links remain";
     });
+    // The recipient address must never reach a step's detail: report codes and counts only.
     const recipient = process.env.PROBE_INVITE_EMAIL;
     if (!recipient) results.push({ step: "7 invite named people by email", ok: true, detail: "NOT RUN: set PROBE_INVITE_EMAIL to a recipient" });
     else
@@ -68,16 +69,19 @@ try {
         const bad = r.failed[0];
         let inherited = 0;
         let revokeFailures = 0;
+        let lastRevokeCode: string | undefined;
         for (const p of r.granted) {
           if (p.inherited) inherited++;
           else
             try {
               await revokePermission(graph, driveId, fileId, p.id);
-            } catch {
+            } catch (e) {
               revokeFailures++;
+              lastRevokeCode = (e as { code?: string }).code ?? lastRevokeCode;
             }
         }
-        if (bad || revokeFailures > 0) throw new Error(`failed ${r.failed.length}${bad ? ` (code ${bad.code})` : ""}, revoke failures ${revokeFailures}`);
+        if (bad || revokeFailures > 0)
+          throw new Error(`failed ${r.failed.length}${bad ? ` (code ${bad.code})` : ""}, revoke failures ${revokeFailures}${lastRevokeCode ? ` (code ${lastRevokeCode})` : ""}`);
         return `granted ${r.granted.length}, inherited ${inherited}, revoked ${r.granted.length - inherited}`;
       });
   }

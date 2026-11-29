@@ -13,14 +13,14 @@ Environment: first runs went against the `cub-staging` registration in the dev t
 3. App-only `invite` with `Sites.Selected` (MATTER-7).
 4. Preview framing from the app's origin (FILES-6).
 5. Upload of a file over 100 MB through the streaming route (FILES-3, NEXT-2).
-6. Sharing per link scope under the firm's tenant policy (SHARE-2, SHARE-7) — measured 2026-11-23: organization link created, listed, revoked; anonymous link refused by the tenant; invite by email not run (needs a recipient named by the owner).
+6. Sharing per link scope under the firm's tenant policy (SHARE-2, SHARE-7) — measured 2026-11-23: organization link created, listed, revoked; anonymous link refused by the tenant; invite measured 2026-11-30: granted, but the same account could not remove its own grant (403); the invite to another person and the revoke by a site owner are parked (JM ruling 2026-11-30: no new test user) until a second real account exists in the dev tenant or a revoke is needed in production (`probe-results.md`).
 7. Mail: inline images, attachment `$select`, filing an attachment into a matter (MAIL-4) — delegated send with attachment, arrival and save-to-drive measured 2026-11-23; the three named parts are not yet.
 8. App-only: the site grant, then matter creation, columns, team changes and closing as the app (AUTH-5, MATTER-7 to MATTER-9).
 9. Token store against a real Redis, including restart and a second instance (AUTH-7). Waiting on cub: it holds no per-user Graph tokens server-side today (its Graph access is app-only; PLAN-3, 2026-11-26), so this test has nothing in cub to serve until delegated Graph access is adopted (see `v2-mail-calendar.md`); it stays listed, not removed, and is not run before then. That is the tobogan session's reading of cub, not an owner ruling.
 10. Change notifications: create a drive and an inbox subscription, receive a notification, run the delta (GRAPH-8).
 11. Template copy and its monitor URL (FILES-7).
 - Why: items 2 and 3 decide the matter provisioning design. The rest is order and budget.
-- Evidence: first tenant run 2026-11-23 on `cub-staging` (dev tenant): read-only 5 of 5; app-only writes 9 of 10 (one test-pattern bug, fixed, not rerun); delegated mail and files 9 of 9; organization link round trip OK, anonymous link refused by the tenant; invite by email not run. Prerequisites found: two delegated mail permissions (`Mail.ReadWrite`, `Mail.Send`), an Exchange license, site membership (`probe-results.md`).
+- Evidence: first tenant run 2026-11-23 on `cub-staging` (dev tenant): read-only 5 of 5; app-only writes 9 of 10 (one test-pattern bug, fixed, not rerun); delegated mail and files 9 of 9; organization link round trip OK, anonymous link refused by the tenant; invite by email measured 2026-11-30: granted, but the same account could not remove the grant (403). Prerequisites found: two delegated mail permissions (`Mail.ReadWrite`, `Mail.Send`), an Exchange license, site membership (`probe-results.md`).
 - Basis: Decision
 
 **PLAN-2. Port the Graph layer, not the spike app.**

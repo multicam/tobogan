@@ -1,8 +1,8 @@
 // Sharing-tier live probe as Agent.Smith on cub-staging: links and permissions on a scratch file
-// that this script creates and deletes. No invitation email is sent (no recipient is named).
+// that this script creates and deletes. No invitation email is sent (the invite step runs only when PROBE_INVITE_EMAIL is set, with sendInvitation false).
 // Run from m365/spike: bun probe/live-sharing.ts
 import { createFolder, deleteItem, upload } from "../lib/m365/drive";
-import { createLink, listPermissions, revokePermission } from "../lib/m365/sharing";
+import { createLink, invite, listPermissions, revokePermission } from "../lib/m365/sharing";
 import { agentGraph, agentToken } from "./delegated-session";
 import { need } from "./app-token";
 
@@ -58,7 +58,16 @@ try {
       if (left !== 0) throw new Error(`${left} links still present`);
       return "revoked; no links remain";
     });
-    results.push({ step: "7 invite named people by email", ok: true, detail: "NOT RUN: needs a recipient address named by JM" });
+    const recipient = process.env.PROBE_INVITE_EMAIL;
+    if (!recipient) results.push({ step: "7 invite named people by email", ok: true, detail: "NOT RUN: set PROBE_INVITE_EMAIL to a recipient" });
+    else
+      await step("7 invite named people by email", async () => {
+        const r = await invite(graph, driveId, fileId, { emails: [recipient], role: "read", sendInvitation: false });
+        if (r.failed.length > 0) throw new Error(`${r.failed[0].code}: ${r.failed[0].message}`);
+        const inherited = r.granted.filter((p) => p.inherited).length;
+        for (const p of r.granted) if (!p.inherited) await revokePermission(graph, driveId, fileId, p.id);
+        return `granted ${r.granted.length}, inherited ${inherited}, revoked ${r.granted.length - inherited}`;
+      });
   }
 } finally {
   if (scratchId) await step("8 cleanup: scratch folder", async () => (await deleteItem(graph, driveId, scratchId!), "deleted"));

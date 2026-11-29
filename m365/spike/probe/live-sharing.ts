@@ -62,10 +62,22 @@ try {
     if (!recipient) results.push({ step: "7 invite named people by email", ok: true, detail: "NOT RUN: set PROBE_INVITE_EMAIL to a recipient" });
     else
       await step("7 invite named people by email", async () => {
-        const r = await invite(graph, driveId, fileId, { emails: [recipient], role: "read", sendInvitation: false });
-        if (r.failed.length > 0) throw new Error(`${r.failed[0].code}: ${r.failed[0].message}`);
-        const inherited = r.granted.filter((p) => p.inherited).length;
-        for (const p of r.granted) if (!p.inherited) await revokePermission(graph, driveId, fileId, p.id);
+        const r = await invite(graph, driveId, fileId, { emails: [recipient], role: "read", sendInvitation: false }).catch((e: { code?: string }) => {
+          throw new Error(`invite failed${e.code ? ` (code ${e.code})` : ""}`);
+        });
+        const bad = r.failed[0];
+        let inherited = 0;
+        let revokeFailures = 0;
+        for (const p of r.granted) {
+          if (p.inherited) inherited++;
+          else
+            try {
+              await revokePermission(graph, driveId, fileId, p.id);
+            } catch {
+              revokeFailures++;
+            }
+        }
+        if (bad || revokeFailures > 0) throw new Error(`failed ${r.failed.length}${bad ? ` (code ${bad.code})` : ""}, revoke failures ${revokeFailures}`);
         return `granted ${r.granted.length}, inherited ${inherited}, revoked ${r.granted.length - inherited}`;
       });
   }

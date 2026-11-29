@@ -68,5 +68,5 @@ The reliable dependency for m365 is no dependency at all: Graph REST v1.0 and th
 
 ## Open
 
-- PLAN-1 has started on `cub-staging` (dev tenant, 2026-11-23): items 1, 6 and 7 are partly measured; the registration's broad delegated SharePoint permissions (`Sites.FullControl.All`, `Sites.ReadWrite.All`, `AllSites.FullControl`) await the removal decision.
+- PLAN-1 has started on `cub-staging` (dev tenant, 2026-11-23): items 1, 6 and 7 are partly measured; consent for the registration's broad delegated SharePoint permissions (`Sites.FullControl.All`, `Sites.ReadWrite.All`, `AllSites.FullControl`) was revoked on 2026-11-30 and the delegated probes pass without them (`probe-results.md`).
 - PLAN-3 items 1 to 5 answered 2026-11-26 from cub `a1d2268c`; the cites were re-checked 2026-11-27 at `a1d2268c` by a blind reviewer: 15 confirmed, none wrong, one not confirmed (the cookie value `cub-session`); items 6 and 7 open. Tenant access exists: the 2026-11-23 probes ran against the `cub-staging` registration and site (`probe-results.md`).

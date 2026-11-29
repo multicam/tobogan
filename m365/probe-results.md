@@ -14,7 +14,7 @@ Run on 2026-11-23 against the `cub-staging` registration in the dev tenant, site
 - Two delegated mail permissions on the registration (`Mail.ReadWrite`, `Mail.Send`).
 - An Exchange license on the test user (it had no mailbox).
 - Membership of the SharePoint site for the test user.
-- The registration also holds broad delegated SharePoint permissions (`Sites.FullControl.All`, `Sites.ReadWrite.All`, `AllSites.FullControl`), wider than the plan's `Sites.Selected`. Removal is decided after the runs.
+- The registration held broad delegated SharePoint permissions (`Sites.FullControl.All`, `Sites.ReadWrite.All`, `AllSites.FullControl`), wider than the plan's `Sites.Selected`. JM ruling 2026-11-30 revoked consent for the three; the same-day rerun carried `Files.ReadWrite.All` and none of the three, `live-delegated.ts` passed 9 of 9, and `live-sharing.ts` repeated its 2026-11-23 result (organization link created, listed, revoked; anonymous link refused by the tenant; invite by email not run). Not confirmed: the three rows are also gone from the registration's listed permissions.
 
 ## Notes
 
